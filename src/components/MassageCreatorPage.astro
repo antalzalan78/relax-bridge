@@ -401,6 +401,16 @@ const creatorBaseOptions = [
       backGroup.disabled = isBackBase;
       updateSummary();
     }));
+    const restoreBaseSelection = () => {
+      const base = selectedBase();
+      firstNext.disabled = !base;
+      const isBackBase = config.bases[base]?.serviceKey === 'neck-shoulder-back';
+      backGroup.hidden = isBackBase;
+      backGroup.disabled = isBackBase;
+      if (base) updateSummary();
+    };
+    restoreBaseSelection();
+    window.addEventListener('pageshow', restoreBaseSelection);
     creatorForm.querySelectorAll<HTMLInputElement>('input[type="radio"]').forEach((input) => {
       input.addEventListener('change', updateSummary);
     });
