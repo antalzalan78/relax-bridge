@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { massageCreatorText } from '../../src/i18n/massage-creator.ts';
 import {
   calculateCreatorSelection,
   createMassageCreatorBookingDetails,
@@ -99,4 +100,20 @@ test('records the selected free enhancement in the booking snapshot', () => {
   const selection = calculateCreatorSelection({ base: 'relax', enhancement: 'magnesium_oil' });
   assert.ok(selection);
   assert.equal(createMassageCreatorBookingDetails(selection).enhancement, 'magnesium_oil');
+});
+
+test('uses short enhancement labels only on the Creator choice cards', () => {
+  assert.deepEqual(
+    ['nl', 'en', 'hu'].map((locale) => {
+      const copy = massageCreatorText(locale as 'nl' | 'en' | 'hu');
+      return [copy.enhancementHotStonesCard, copy.enhancementMagnesiumOilCard];
+    }),
+    [
+      ['Met lavastenen', 'Met magnesiumolie'],
+      ['With hot stones', 'With magnesium oil'],
+      ['Lávakővel', 'Magnézium olajjal'],
+    ],
+  );
+  assert.equal(massageCreatorText('hu').enhancementHotStones, 'Lávaköves masszázs');
+  assert.equal(massageCreatorText('hu').enhancementMagnesiumOil, 'Magnéziumolajos masszázs');
 });
