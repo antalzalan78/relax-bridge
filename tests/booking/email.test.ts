@@ -83,6 +83,21 @@ for (const [locale, expected] of [
   });
 }
 
+test('confirms the hot stone choice in the owner notification', () => {
+  const message = buildOwnerBookingEmail({
+    ...booking,
+    serviceTitle: 'Massage Creator',
+    serviceDetails: {
+      kind: 'massage_creator',
+      base: { key: 'relax', minutes: 60, priceEur: 65 },
+      addons: [],
+      enhancement: 'hot_stones',
+    },
+  }, context);
+  assert.match(message.text, /Hotstonemassage/);
+  assert.match(message.text, /zonder meerprijs/);
+});
+
 test('states when a Massage Creator treatment has no add-ons', () => {
   const message = buildCustomerBookingEmail({
     ...booking,
@@ -97,6 +112,28 @@ test('states when a Massage Creator treatment has no add-ons', () => {
 
   assert.match(message.text, /Kiegészítők: Nincs kiegészítő/);
 });
+
+for (const [locale, expected] of [
+  ['nl', 'Massage met magnesiumolie'],
+  ['en', 'Magnesium oil massage'],
+  ['hu', 'Magnéziumolajos masszázs'],
+] as const) {
+  test(`confirms the free magnesium oil choice in ${locale}`, () => {
+    const message = buildCustomerBookingEmail({
+      ...booking,
+      locale,
+      serviceTitle: 'Massage Creator',
+      serviceDetails: {
+        kind: 'massage_creator',
+        base: { key: 'relax', minutes: 60, priceEur: 65 },
+        addons: [],
+        enhancement: 'magnesium_oil',
+      },
+    }, context);
+    assert.match(message.text, new RegExp(expected));
+    assert.match(message.text, /zonder meerprijs|no extra charge|felár nélkül/);
+  });
+}
 
 test('builds the owner notification with customer contact details', () => {
   const message = buildOwnerBookingEmail({ ...booking, notes: 'Első alkalom.' }, context);

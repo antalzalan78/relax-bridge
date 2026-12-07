@@ -13,6 +13,8 @@ export interface MassageCreatorBookingDetails {
   kind: 'massage_creator';
   base: MassageCreatorTreatmentDetail;
   addons: MassageCreatorTreatmentDetail[];
+  /** Optional for bookings made before the enhancement choice existed. */
+  enhancement?: 'hot_stones' | 'magnesium_oil';
 }
 
 export type BookingServiceDetails = MassageCreatorBookingDetails;

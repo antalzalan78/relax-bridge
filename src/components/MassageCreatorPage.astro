@@ -4,6 +4,7 @@ import { bookingPath, massageCreatorPath, treatmentsPath, type Locale } from '..
 import { bookingText } from '../i18n/booking';
 import { massageCreatorText } from '../i18n/massage-creator';
 import { creatorAddons, creatorBases, creatorMaximumMinutes } from '../lib/booking/massage-creator';
+import magnesiumOilImage from '../assets/magnesium-oil-sensitive.webp';
 
 interface Props {
   locale: Locale;
@@ -144,6 +145,25 @@ const creatorBaseOptions = [
           </aside>
         </div>
 
+        <fieldset class="creator-enhancement">
+          <legend>{copy.enhancementHeading}</legend>
+          <p>{copy.enhancementIntro}</p>
+          <div class="creator-enhancement__options">
+            <label>
+              <input type="radio" name="creatorEnhancement" value="none" checked />
+              <span>{copy.enhancementNone}</span>
+            </label>
+            <label>
+              <input type="radio" name="creatorEnhancement" value="hot_stones" />
+              <span><strong>{copy.enhancementHotStones}</strong><small>{copy.enhancementIncluded}</small></span>
+            </label>
+            <label>
+              <input type="radio" name="creatorEnhancement" value="magnesium_oil" />
+              <span class="creator-enhancement__with-image"><img src={magnesiumOilImage.src} width="68" height="68" loading="lazy" alt={copy.enhancementPhotoAlt} /><span><strong>{copy.enhancementMagnesiumOil}</strong><small>{copy.enhancementIncluded}</small></span></span>
+            </label>
+          </div>
+        </fieldset>
+
         <fieldset class="creator-visit-preferences">
           <legend>{preferencesCopy.preferencesTitle}</legend>
           <p>{preferencesCopy.creatorIntro}</p>
@@ -184,6 +204,7 @@ const creatorBaseOptions = [
         <dl class="creator-review-list">
           <div><dt>{copy.baseLabel}</dt><dd id="creator-review-base"></dd></div>
           <div><dt>{copy.addonsLabel}</dt><dd id="creator-review-addons"></dd></div>
+          <div><dt>{copy.enhancementHeading}</dt><dd id="creator-review-enhancement"></dd></div>
           <div><dt>{preferencesCopy.creatorScent}</dt><dd id="creator-review-scent"></dd></div>
           <div><dt>{preferencesCopy.creatorMusic}</dt><dd id="creator-review-music"></dd></div>
           <div><dt>{copy.durationLabel}</dt><dd><strong id="creator-review-minutes"></strong> {copy.minutes}</dd></div>
@@ -268,6 +289,7 @@ const creatorBaseOptions = [
     const livePrice = creatorForm.querySelector<HTMLElement>('#creator-live-price')!;
     const reviewBase = creatorForm.querySelector<HTMLElement>('#creator-review-base')!;
     const reviewAddons = creatorForm.querySelector<HTMLElement>('#creator-review-addons')!;
+    const reviewEnhancement = creatorForm.querySelector<HTMLElement>('#creator-review-enhancement')!;
     const reviewScent = creatorForm.querySelector<HTMLElement>('#creator-review-scent')!;
     const reviewMusic = creatorForm.querySelector<HTMLElement>('#creator-review-music')!;
     const reviewMinutes = creatorForm.querySelector<HTMLElement>('#creator-review-minutes')!;
@@ -278,6 +300,7 @@ const creatorBaseOptions = [
 
     const selectedBase = () => creatorForm.querySelector<HTMLInputElement>('input[name="creatorBase"]:checked')?.value || '';
     const selectedMinutes = (name: string) => Number(creatorForm.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)?.value || 0);
+    const selectedEnhancement = () => creatorForm.querySelector<HTMLInputElement>('input[name="creatorEnhancement"]:checked')?.value || 'none';
     const resetAddons = () => {
       ['creatorBack', 'creatorFace', 'creatorFoot'].forEach((name) => {
         const none = creatorForm.querySelector<HTMLInputElement>(`input[name="${name}"][value="0"]`);
@@ -289,6 +312,7 @@ const creatorBaseOptions = [
       back: selectedMinutes('creatorBack'),
       face: selectedMinutes('creatorFace'),
       foot: selectedMinutes('creatorFoot'),
+      enhancement: selectedEnhancement(),
     });
     const priceFor = (kind: string, minutes: number) => minutes ? Number(config.addons[kind][minutes]) : 0;
     const baseLabels: Record<string, string> = {
@@ -346,6 +370,11 @@ const creatorBaseOptions = [
       if (value.face) addons.push(addonLabel(copy.faceAddon, value.face));
       if (value.foot) addons.push(addonLabel(copy.footAddon, value.foot));
       reviewAddons.textContent = addons.length ? addons.join(' · ') : copy.noAddons;
+      reviewEnhancement.textContent = value.enhancement === 'hot_stones'
+        ? copy.enhancementHotStones
+        : value.enhancement === 'magnesium_oil'
+          ? copy.enhancementMagnesiumOil
+          : copy.enhancementNone;
       reviewScent.textContent = scentSelect.value ? scentSelect.selectedOptions[0]?.textContent || '—' : '—';
       reviewMusic.textContent = musicSelect.value ? musicSelect.selectedOptions[0]?.textContent || '—' : '—';
       reviewMinutes.textContent = String(value.minutes);
@@ -357,6 +386,7 @@ const creatorBaseOptions = [
         back: String(value.back),
         face: String(value.face),
         foot: String(value.foot),
+        enhancement: value.enhancement,
       });
       if (scentSelect.value) params.set('scent', scentSelect.value);
       if (musicSelect.value) params.set('music', musicSelect.value);

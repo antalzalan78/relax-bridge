@@ -62,6 +62,9 @@ const customerCopy = {
     addOn: 'Aanvulling',
     addOns: 'Aanvullingen',
     noAddOns: 'Geen aanvullingen',
+    enhancement: 'Extra keuze',
+    included: 'zonder meerprijs',
+    enhancements: { hot_stones: 'Hotstonemassage', magnesium_oil: 'Massage met magnesiumolie' },
     creatorTreatments: {
       relax: 'Relaxmassage',
       back: 'Nek-, schouder- en rugmassage',
@@ -89,6 +92,9 @@ const customerCopy = {
     addOn: 'Add-on',
     addOns: 'Add-ons',
     noAddOns: 'No add-ons',
+    enhancement: 'Extra choice',
+    included: 'no extra charge',
+    enhancements: { hot_stones: 'Hot stone massage', magnesium_oil: 'Magnesium oil massage' },
     creatorTreatments: {
       relax: 'Relax Massage',
       back: 'Neck, Shoulder & Back Massage',
@@ -116,6 +122,9 @@ const customerCopy = {
     addOn: 'Kiegészítő',
     addOns: 'Kiegészítők',
     noAddOns: 'Nincs kiegészítő',
+    enhancement: 'További választás',
+    included: 'felár nélkül',
+    enhancements: { hot_stones: 'Lávaköves masszázs', magnesium_oil: 'Magnéziumolajos masszázs' },
     creatorTreatments: {
       relax: 'Relaxmasszázs',
       back: 'Nyak–váll–hátmasszázs',
@@ -214,6 +223,9 @@ function creatorDetailRows(
           (item, index) => [`${copy.addOn} ${index + 1}`, formatItem(item)] as const,
         )
       : [[copy.addOns, copy.noAddOns] as const]),
+    ...(details.enhancement
+      ? [[copy.enhancement, `${copy.enhancements[details.enhancement]} · ${copy.included}`] as const]
+      : []),
   ];
 }
 
@@ -367,6 +379,7 @@ export function buildOwnerBookingEmail(
   const rows = [
     ['Vendég', booking.customerName],
     ['Kezelés', booking.serviceTitle],
+    ...creatorDetailRows(booking.serviceDetails, booking.locale),
     ['Típus', booking.category === 'home' ? 'Home service' : 'Stúdió'],
     ['Dátum', formatted.date],
     ['Időpont', `${formatted.startTime}–${formatted.endTime}`],

@@ -13,6 +13,7 @@ test('calculates a 120-minute Relax Massage composition and its final price', ()
       back: 30,
       face: 15,
       foot: 15,
+      enhancement: 'none',
       minutes: 120,
       priceEur: 150,
       serviceKey: 'relax',
@@ -61,6 +62,26 @@ test('supports the new 30-minute back massage base without duplicate back work',
   assert.equal(calculateCreatorSelection({ base: 'back30', back: 30 }), null);
 });
 
+test('offers either free enhancement without changing price or duration', () => {
+  const plain = calculateCreatorSelection({ base: 'relax', face: 15 });
+  const stones = calculateCreatorSelection({ base: 'relax', face: 15, enhancement: 'hot_stones' });
+  const magnesium = calculateCreatorSelection({ base: 'relax', face: 15, enhancement: 'magnesium_oil' });
+  assert.ok(plain && stones && magnesium);
+  assert.equal(stones.minutes, plain.minutes);
+  assert.equal(stones.priceEur, plain.priceEur);
+  assert.equal(magnesium.minutes, plain.minutes);
+  assert.equal(magnesium.priceEur, plain.priceEur);
+  assert.equal(stones.enhancement, 'hot_stones');
+  assert.equal(magnesium.enhancement, 'magnesium_oil');
+});
+
+test('rejects a forged selection containing both free enhancements', () => {
+  assert.equal(calculateCreatorSelection({
+    base: 'relax',
+    enhancement: ['hot_stones', 'magnesium_oil'] as unknown as 'hot_stones',
+  }), null);
+});
+
 test('creates a detailed booking snapshot for the confirmation email', () => {
   const selection = calculateCreatorSelection({ base: 'relax', back: 30, face: 15 });
   assert.ok(selection);
@@ -72,4 +93,10 @@ test('creates a detailed booking snapshot for the confirmation email', () => {
       { key: 'face', minutes: 15, priceEur: 20 },
     ],
   });
+});
+
+test('records the selected free enhancement in the booking snapshot', () => {
+  const selection = calculateCreatorSelection({ base: 'relax', enhancement: 'magnesium_oil' });
+  assert.ok(selection);
+  assert.equal(createMassageCreatorBookingDetails(selection).enhancement, 'magnesium_oil');
 });

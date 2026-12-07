@@ -1690,6 +1690,59 @@ img {
   font-size: 1.7rem;
 }
 
+.creator-enhancement {
+  margin: 2rem 0 0;
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.creator-enhancement legend {
+  padding-inline: .4rem;
+  color: var(--pine-dark);
+  font-family: 'Iowan Old Style', Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-transform: none;
+}
+
+.creator-enhancement > p {
+  margin: 0 0 1rem;
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+
+.creator-enhancement__options {
+  display: grid;
+  gap: .75rem;
+}
+
+@media (min-width: 45rem) {
+  .creator-enhancement__options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.creator-enhancement__options label { position: relative; margin: 0; cursor: pointer; }
+.creator-enhancement__options input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.creator-enhancement__options label > span {
+  display: flex;
+  min-height: 5.25rem;
+  align-items: center;
+  gap: .65rem;
+  padding: .8rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: .9rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.creator-enhancement__options input:focus-visible + span { outline: 3px solid var(--pine-dark); outline-offset: 3px; }
+.creator-enhancement__options input:checked + span { border-color: var(--pine-dark); background: var(--pine-soft); box-shadow: inset 0 0 0 1px var(--pine-dark); }
+.creator-enhancement__options small { display: block; margin-top: .2rem; color: var(--pine-dark); font-size: .75rem; font-weight: 650; }
+.creator-enhancement__with-image img { width: 3.5rem; height: 3.5rem; flex: none; border-radius: .4rem; object-fit: cover; object-position: center; }
+
 .creator-visit-preferences {
   margin: 2rem 0 0;
   padding: clamp(1.25rem, 3vw, 1.75rem);
