@@ -53,6 +53,7 @@ export function calculateCreatorSelection(selection: CreatorSelection): CreatorC
   }
   if (base.serviceKey === 'neck-shoulder-back' && back !== 0) return null;
   if (!['none', 'hot_stones', 'magnesium_oil'].includes(enhancement)) return null;
+  if (selection.base === 'back30' && enhancement === 'hot_stones') return null;
 
   const minutes = base.minutes + back + face + foot;
   if (minutes > creatorMaximumMinutes) return null;

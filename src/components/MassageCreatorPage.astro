@@ -249,6 +249,7 @@ const creatorBaseOptions = [
   .creator-cross-link { max-width: 84rem; margin-block: 2rem 3rem; color: var(--ink-soft); }
   .creator-cross-link a { color: var(--pine-dark); font-weight: 700; }
   .creator-shell { padding-top: 0; }
+  .creator-enhancement__options input:disabled + span { opacity: .5; cursor: not-allowed; }
   @media (min-width: 62rem) { .creator-hero > .wrap { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1.5rem 4rem; } .creator-hero__copy { grid-column: 1; } .creator-hero__guide { grid-column: 2; grid-row: 2; } }
   @media (max-width: 47.99rem) {
     .creator-hero { padding-block: 1.5rem 1.75rem; }
@@ -296,6 +297,8 @@ const creatorBaseOptions = [
     const bookingLink = creatorForm.querySelector<HTMLAnchorElement>('#creator-booking-link')!;
     const scentSelect = creatorForm.querySelector<HTMLSelectElement>('#creator-scent')!;
     const musicSelect = creatorForm.querySelector<HTMLSelectElement>('#creator-music')!;
+    const hotStonesInput = creatorForm.querySelector<HTMLInputElement>('input[name="creatorEnhancement"][value="hot_stones"]')!;
+    const noEnhancementInput = creatorForm.querySelector<HTMLInputElement>('input[name="creatorEnhancement"][value="none"]')!;
 
     const selectedBase = () => creatorForm.querySelector<HTMLInputElement>('input[name="creatorBase"]:checked')?.value || '';
     const selectedMinutes = (name: string) => Number(creatorForm.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)?.value || 0);
@@ -343,6 +346,8 @@ const creatorBaseOptions = [
       const value = selection();
       const base = config.bases[value.base];
       if (!base) return;
+      hotStonesInput.disabled = value.base === 'back30';
+      if (hotStonesInput.disabled && hotStonesInput.checked) noEnhancementInput.checked = true;
       const groups = ['creatorBack', 'creatorFace', 'creatorFoot'];
       for (const name of groups) {
         const current = selectedMinutes(name);

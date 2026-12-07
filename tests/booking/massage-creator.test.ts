@@ -76,6 +76,13 @@ test('offers either free enhancement without changing price or duration', () => 
   assert.equal(magnesium.enhancement, 'magnesium_oil');
 });
 
+test('does not allow hot stones with the 30-minute back base', () => {
+  assert.equal(calculateCreatorSelection({ base: 'back30', enhancement: 'hot_stones' }), null);
+  assert.equal(calculateCreatorSelection({ base: 'back30', face: 30, enhancement: 'hot_stones' }), null);
+  assert.equal(calculateCreatorSelection({ base: 'back30', enhancement: 'magnesium_oil' })?.enhancement, 'magnesium_oil');
+  assert.equal(calculateCreatorSelection({ base: 'back', enhancement: 'hot_stones' })?.enhancement, 'hot_stones');
+});
+
 test('rejects a forged selection containing both free enhancements', () => {
   assert.equal(calculateCreatorSelection({
     base: 'relax',
