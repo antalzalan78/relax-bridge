@@ -4,7 +4,6 @@ import { bookingPath, massageCreatorPath, treatmentsPath, type Locale } from '..
 import { bookingText } from '../i18n/booking';
 import { massageCreatorText } from '../i18n/massage-creator';
 import { creatorAddons, creatorBases, creatorMaximumMinutes } from '../lib/booking/massage-creator';
-import magnesiumOilImage from '../assets/magnesium-oil-sensitive.webp';
 
 interface Props {
   locale: Locale;
@@ -159,7 +158,7 @@ const creatorBaseOptions = [
             </label>
             <label>
               <input type="radio" name="creatorEnhancement" value="magnesium_oil" />
-              <span class="creator-enhancement__with-image"><img src={magnesiumOilImage.src} width="68" height="68" loading="lazy" alt={copy.enhancementPhotoAlt} /><span><strong>{copy.enhancementMagnesiumOil}</strong><small>{copy.enhancementIncluded}</small></span></span>
+              <span><strong>{copy.enhancementMagnesiumOil}</strong><small>{copy.enhancementIncluded}</small></span>
             </label>
           </div>
         </fieldset>
