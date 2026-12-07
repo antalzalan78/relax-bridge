@@ -18,12 +18,14 @@ export const creatorAddons = {
 export type CreatorBase = keyof typeof creatorBases;
 export type CreatorBackMinutes = 0 | 30;
 export type CreatorAddonMinutes = 0 | 15 | 30;
+export type CreatorEnhancement = 'none' | 'hot_stones' | 'magnesium_oil';
 
 export interface CreatorSelection {
   base: CreatorBase;
   back?: CreatorBackMinutes;
   face?: CreatorAddonMinutes;
   foot?: CreatorAddonMinutes;
+  enhancement?: CreatorEnhancement;
 }
 
 export interface CreatorCalculation {
@@ -31,6 +33,7 @@ export interface CreatorCalculation {
   back: CreatorBackMinutes;
   face: CreatorAddonMinutes;
   foot: CreatorAddonMinutes;
+  enhancement: CreatorEnhancement;
   minutes: number;
   priceEur: number;
   serviceKey: 'relax' | 'neck-shoulder-back';
@@ -43,11 +46,13 @@ export function calculateCreatorSelection(selection: CreatorSelection): CreatorC
   const back = selection.back ?? 0;
   const face = selection.face ?? 0;
   const foot = selection.foot ?? 0;
+  const enhancement = selection.enhancement ?? 'none';
 
   if (![0, 30].includes(back) || ![0, 15, 30].includes(face) || ![0, 15, 30].includes(foot)) {
     return null;
   }
   if (base.serviceKey === 'neck-shoulder-back' && back !== 0) return null;
+  if (!['none', 'hot_stones', 'magnesium_oil'].includes(enhancement)) return null;
 
   const minutes = base.minutes + back + face + foot;
   if (minutes > creatorMaximumMinutes) return null;
@@ -61,6 +66,7 @@ export function calculateCreatorSelection(selection: CreatorSelection): CreatorC
     back,
     face,
     foot,
+    enhancement,
     minutes,
     priceEur: base.priceEur + backPrice + facePrice + footPrice,
     serviceKey: base.serviceKey,
@@ -89,5 +95,6 @@ export function createMassageCreatorBookingDetails(
         ? [{ key: 'foot' as const, minutes: creator.foot, priceEur: creatorAddons.foot[creator.foot] }]
         : []),
     ],
+    ...(creator.enhancement !== 'none' ? { enhancement: creator.enhancement } : {}),
   };
 }

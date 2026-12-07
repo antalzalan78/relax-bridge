@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { bookingPath, pathFor, privacyPath, type Locale } from '../data/site';
 import { bookingText } from '../i18n/booking';
+import { massageCreatorText } from '../i18n/massage-creator';
 import { getBookingOptions } from '../lib/booking/catalog';
 import { creatorAddons, creatorBases, creatorMaximumMinutes } from '../lib/booking/massage-creator';
 
@@ -11,6 +12,7 @@ interface Props {
 
 const { locale } = Astro.props;
 const copy = bookingText(locale);
+const creatorCopy = massageCreatorText(locale);
 const allOptions = await getBookingOptions(locale);
 const options = allOptions.filter((option) => option.category === 'studio');
 const path = bookingPath(locale);
@@ -58,6 +60,7 @@ const creatorConfig = { bases: creatorBases, addons: creatorAddons, maximumMinut
       data-locale={locale}
       data-date-locale={dateLocale}
       data-copy={JSON.stringify(copy)}
+      data-creator-copy={JSON.stringify(creatorCopy)}
       data-creator-config={JSON.stringify(creatorConfig)}
     >
       <div class="booking-card booking-card--choice">
@@ -104,6 +107,7 @@ const creatorConfig = { bases: creatorBases, addons: creatorAddons, maximumMinut
         <fieldset class="creator-fieldset" id="creator-fieldset" hidden disabled>
           <legend>{copy.preferencesTitle}</legend>
           <p>{copy.creatorIntro}</p>
+          <p id="creator-enhancement-choice" hidden></p>
           <div class="creator-grid">
             <div>
               <label for="creator-scent">{copy.creatorScent}</label>
@@ -200,7 +204,9 @@ const creatorConfig = { bases: creatorBases, addons: creatorAddons, maximumMinut
     const locale = form.dataset.locale || 'nl';
     const dateLocale = form.dataset.dateLocale || 'nl-NL';
     const copy = JSON.parse(form.dataset.copy || '{}');
+    const creatorCopy = JSON.parse(form.dataset.creatorCopy || '{}');
     const creatorConfig = JSON.parse(form.dataset.creatorConfig || '{}');
+    const enhancementChoice = form.querySelector<HTMLElement>('#creator-enhancement-choice')!;
     const service = form.querySelector<HTMLSelectElement>('#service')!;
     const serviceLabel = form.querySelector<HTMLElement>('#service-label')!;
     const searchParams = new URLSearchParams(window.location.search);
@@ -213,6 +219,7 @@ const creatorConfig = { bases: creatorBases, addons: creatorAddons, maximumMinut
       const back = Number(searchParams.get('back') || 0);
       const face = Number(searchParams.get('face') || 0);
       const foot = Number(searchParams.get('foot') || 0);
+      const enhancement = searchParams.get('enhancement') || 'none';
       const baseConfig = creatorConfig.bases?.[base || ''];
       const validDurations = [0, 15, 30];
       const minutes = baseConfig ? baseConfig.minutes + back + face + foot : 0;
@@ -220,6 +227,7 @@ const creatorConfig = { bases: creatorBases, addons: creatorAddons, maximumMinut
         && [0, 30].includes(back)
         && validDurations.includes(face)
         && validDurations.includes(foot)
+        && ['none', 'hot_stones', 'magnesium_oil'].includes(enhancement)
         && !(baseConfig.serviceKey === 'neck-shoulder-back' && back)
         && minutes <= creatorConfig.maximumMinutes;
 
@@ -236,6 +244,7 @@ const creatorConfig = { bases: creatorBases, addons: creatorAddons, maximumMinut
           creatorBack: back,
           creatorFace: face,
           creatorFoot: foot,
+          creatorEnhancement: enhancement,
         };
         options.push(requestedCreator);
         const creatorOption = document.createElement('option');
@@ -246,6 +255,10 @@ const creatorConfig = { bases: creatorBases, addons: creatorAddons, maximumMinut
         service.value = requestedCreator.id;
         service.disabled = true;
         serviceLabel.textContent = copy.creatorTitle;
+        if (enhancement !== 'none') {
+          enhancementChoice.textContent = `${creatorCopy.enhancementHeading}: ${enhancement === 'hot_stones' ? creatorCopy.enhancementHotStones : creatorCopy.enhancementMagnesiumOil}`;
+          enhancementChoice.hidden = false;
+        }
       }
     }
 
@@ -570,7 +583,12 @@ const creatorConfig = { bases: creatorBases, addons: creatorAddons, maximumMinut
             slotGrid.querySelectorAll('button').forEach((item) => item.removeAttribute('aria-pressed'));
             button.setAttribute('aria-pressed', 'true');
             start.value = slot.start;
-            summary.innerHTML = `<span>${copy.selected}</span><strong>${readableDate()} · ${slot.label}</strong><small>${option.title} · ${option.minutes} min · € ${option.priceEur}</small>`;
+            const enhancementLabel = option.creatorEnhancement === 'hot_stones'
+              ? creatorCopy.enhancementHotStones
+              : option.creatorEnhancement === 'magnesium_oil'
+                ? creatorCopy.enhancementMagnesiumOil
+                : '';
+            summary.innerHTML = `<span>${copy.selected}</span><strong>${readableDate()} · ${slot.label}</strong><small>${option.title} · ${option.minutes} min · € ${option.priceEur}${enhancementLabel ? ` · ${enhancementLabel}` : ''}</small>`;
             details.hidden = false;
             preferencesContinue.hidden = false;
             creatorFieldset.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -645,6 +663,7 @@ const creatorConfig = { bases: creatorBases, addons: creatorAddons, maximumMinut
         creatorBack: option.creatorBack ?? undefined,
         creatorFace: option.creatorFace ?? undefined,
         creatorFoot: option.creatorFoot ?? undefined,
+        creatorEnhancement: option.creatorEnhancement || undefined,
         notes: data.get('notes') || undefined,
         website: data.get('website') || undefined,
         consent: data.get('consent') === 'on',
@@ -916,6 +935,7 @@ const creatorConfig = { bases: creatorBases, addons: creatorAddons, maximumMinut
   }
   .creator-fieldset > legend { padding-inline: 0.45rem; color: var(--logo-green); }
   .creator-fieldset > p { margin: 0 0 1rem; color: var(--ink-soft); }
+  .creator-fieldset > #creator-enhancement-choice { color: var(--pine-dark); font-weight: 700; }
   .creator-grid { display: grid; gap: 1rem; }
   @media (min-width: 45rem) { .creator-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .creator-fieldset__actions { display: flex; justify-content: flex-end; margin-top: 1.2rem; }

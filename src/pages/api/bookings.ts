@@ -43,6 +43,7 @@ const bookingSchema = z
     creatorBack: z.union([z.literal(0), z.literal(30)]).optional(),
     creatorFace: z.union([z.literal(0), z.literal(15), z.literal(30)]).optional(),
     creatorFoot: z.union([z.literal(0), z.literal(15), z.literal(30)]).optional(),
+    creatorEnhancement: z.enum(['none', 'hot_stones', 'magnesium_oil']).optional(),
     notes: z.string().trim().max(1000).optional(),
     website: z.string().max(0).optional(),
     consent: z.literal(true),
@@ -55,6 +56,7 @@ const bookingSchema = z
         back: value.creatorBack,
         face: value.creatorFace,
         foot: value.creatorFoot,
+        enhancement: value.creatorEnhancement,
       });
       if (!creator || value.key !== creator.serviceKey || value.minutes !== creator.minutes) {
         context.addIssue({
@@ -63,6 +65,8 @@ const bookingSchema = z
           message: 'Invalid Massage Creator configuration.',
         });
       }
+    } else if (value.creatorEnhancement) {
+      context.addIssue({ code: 'custom', path: ['creatorEnhancement'], message: 'A Massage Creator option requires a creator booking.' });
     }
   });
 
@@ -82,6 +86,8 @@ const creatorLabels = {
     backAddon: 'Gerichte rug-, nek- en schouderbehandeling',
     faceAddon: 'Gezichts- en hoofdmassage',
     footAddon: 'Voetmassage',
+    enhancement: 'Extra keuze',
+    enhancements: { hot_stones: 'Hotstonemassage', magnesium_oil: 'Massage met magnesiumolie' },
     none: 'geen',
     scentOptions: { orange: 'Sinaasappel', rose: 'Roos', lavender: 'Lavendel', any: 'Ik laat het aan jou over', none: 'Geurloos' },
     musicOptions: { instrumental: 'Instrumentaal', nature: 'Natuurgeluiden', lofi: 'Lo-fi-muziek', own: 'Eigen muziek', any: 'Ik laat het aan jou over', none: 'Stilte' },
@@ -101,6 +107,8 @@ const creatorLabels = {
     backAddon: 'Back, Neck & Shoulder focus',
     faceAddon: 'Face & Head Massage',
     footAddon: 'Foot Massage',
+    enhancement: 'Extra choice',
+    enhancements: { hot_stones: 'Hot stone massage', magnesium_oil: 'Magnesium oil massage' },
     none: 'none',
     scentOptions: { orange: 'Orange', rose: 'Rose', lavender: 'Lavender', any: 'I’ll leave it to you', none: 'Fragrance-free' },
     musicOptions: { instrumental: 'Instrumental', nature: 'Sounds of nature', lofi: 'Lo-fi music', own: 'Your own music', any: 'I’ll leave it to you', none: 'Silence' },
@@ -120,6 +128,8 @@ const creatorLabels = {
     backAddon: 'Célzott hát-, nyak- és vállkezelés',
     faceAddon: 'Arc- és fejmasszázs',
     footAddon: 'Talpmasszázs',
+    enhancement: 'További választás',
+    enhancements: { hot_stones: 'Lávaköves masszázs', magnesium_oil: 'Magnéziumolajos masszázs' },
     none: 'nincs',
     scentOptions: { orange: 'Narancs', rose: 'Rózsa', lavender: 'Levendula', any: 'Rád bízom', none: 'Illatmentes' },
     musicOptions: { instrumental: 'Instrumentális', nature: 'Természet hangjai', lofi: 'Lo-fi zene', own: 'Saját zene', any: 'Rád bízom', none: 'Csend' },
@@ -134,6 +144,7 @@ function bookingNotes(input: z.infer<typeof bookingSchema>): string | undefined 
         back: input.creatorBack,
         face: input.creatorFace,
         foot: input.creatorFoot,
+        enhancement: input.creatorEnhancement,
       })
     : null;
   const treatmentNote = customTreatment
@@ -148,6 +159,9 @@ function bookingNotes(input: z.infer<typeof bookingSchema>): string | undefined 
       })()
     : undefined;
   const choices = [
+    customTreatment && customTreatment.enhancement !== 'none'
+      ? `${labels.enhancement}: ${labels.enhancements[customTreatment.enhancement]}`
+      : null,
     input.creatorScent ? `${labels.scent}: ${labels.scentOptions[input.creatorScent]}` : null,
     input.creatorMusic ? `${labels.music}: ${labels.musicOptions[input.creatorMusic]}` : null,
   ].filter(Boolean);
@@ -182,6 +196,7 @@ export const POST: APIRoute = async ({ request }) => {
           back: parsed.data.creatorBack,
           face: parsed.data.creatorFace,
           foot: parsed.data.creatorFoot,
+          enhancement: parsed.data.creatorEnhancement,
         })
       : null;
     const option = creator
