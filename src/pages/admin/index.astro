@@ -848,24 +848,26 @@ const syncTime = (value: unknown) => value
             chips.append(chip);
           }
         };
-        add.addEventListener('click', () => {
+        const addSelectedMonth = () => {
           if (!year.value || !year.checkValidity()) {
             if (!year.value) year.setCustomValidity('Add meg az évet.');
             year.reportValidity();
             year.focus();
-            return;
+            return false;
           }
           if (!month.value) {
             month.setCustomValidity('Válassz hozzáadandó hónapot.');
             month.reportValidity();
             month.focus();
-            return;
+            return false;
           }
           months.add(`${year.value}-${month.value}`);
           month.value = '';
           month.setCustomValidity('');
           render();
-        });
+          return true;
+        };
+        add.addEventListener('click', addSelectedMonth);
         year.addEventListener('input', () => year.setCustomValidity(''));
         month.addEventListener('change', () => month.setCustomValidity(''));
         scope.addEventListener('change', () => {
@@ -874,7 +876,12 @@ const syncTime = (value: unknown) => value
           render();
         });
         form.addEventListener('submit', (event) => {
-          if (scope.value === 'months' && months.size === 0) {
+          if (scope.value !== 'months') return;
+          if (month.value && !addSelectedMonth()) {
+            event.preventDefault();
+            return;
+          }
+          if (months.size === 0) {
             event.preventDefault();
             month.setCustomValidity('Válassz legalább egy hónapot.');
             month.reportValidity();

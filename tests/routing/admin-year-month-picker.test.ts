@@ -9,5 +9,6 @@ test('admin weekly hours use explicit year and month controls', async () => {
   assert.equal((admin.match(/<select data-month-input>/g) ?? []).length, 2);
   assert.doesNotMatch(admin, /<input type="month" data-month-input/);
   assert.match(admin, /months\.add\(`\$\{year\.value\}-\$\{month\.value\}`\)/);
+  assert.match(admin, /form\.addEventListener\('submit',[\s\S]*?if \(month\.value && !addSelectedMonth\(\)\)/);
 });
 
