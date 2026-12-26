@@ -229,6 +229,7 @@ const [rules, exceptions, bookings, googleBusy, manualBlocks] = await Promise.al
 ]);
 
 const weekdays = ['Hétfő', 'Kedd', 'Szerda', 'Csütörtök', 'Péntek', 'Szombat', 'Vasárnap'];
+const monthNames = ['Január', 'Február', 'Március', 'Április', 'Május', 'Június', 'Július', 'Augusztus', 'Szeptember', 'Október', 'November', 'December'];
 const formattedMonth = (key: string) => new Intl.DateTimeFormat('hu-HU', {
   year: 'numeric', month: 'long', timeZone: 'UTC',
 }).format(new Date(`${key}-01T12:00:00Z`));
@@ -654,7 +655,13 @@ const syncTime = (value: unknown) => value
                 </select>
               </label>
               <div class="rule-month-picker" data-month-picker hidden={ruleDraft.scope !== 'months'}>
-                <label>Hónap hozzáadása<input type="month" data-month-input /></label>
+                <label>Év<input type="number" min="2000" max="2100" step="1" value={today.year} data-month-year /></label>
+                <label>Hónap
+                  <select data-month-input>
+                    <option value="">Válassz hónapot</option>
+                    {monthNames.map((name, index) => <option value={String(index + 1).padStart(2, '0')}>{name}</option>)}
+                  </select>
+                </label>
                 <button type="button" class="btn btn--outline" data-month-add>Hozzáadás</button>
                 <div class="rule-month-chips" data-month-chips aria-live="polite"></div>
               </div>
@@ -685,7 +692,13 @@ const syncTime = (value: unknown) => value
                           </select>
                         </label>
                         <div class="rule-month-picker" data-month-picker hidden={monthScope !== 'months'}>
-                          <label>Hónap hozzáadása<input type="month" data-month-input /></label>
+                          <label>Év<input type="number" min="2000" max="2100" step="1" value={today.year} data-month-year /></label>
+                          <label>Hónap
+                            <select data-month-input>
+                              <option value="">Válassz hónapot</option>
+                              {monthNames.map((name, index) => <option value={String(index + 1).padStart(2, '0')}>{name}</option>)}
+                            </select>
+                          </label>
                           <button type="button" class="btn btn--outline" data-month-add>Hozzáadás</button>
                           <div class="rule-month-chips" data-month-chips aria-live="polite"></div>
                         </div>
@@ -808,14 +821,18 @@ const syncTime = (value: unknown) => value
         const form = selector.closest('form');
         const scope = selector.querySelector<HTMLSelectElement>('[data-month-scope]');
         const picker = selector.querySelector<HTMLElement>('[data-month-picker]');
-        const input = selector.querySelector<HTMLInputElement>('[data-month-input]');
+        const year = selector.querySelector<HTMLInputElement>('[data-month-year]');
+        const month = selector.querySelector<HTMLSelectElement>('[data-month-input]');
         const value = selector.querySelector<HTMLInputElement>('[data-month-value]');
         const chips = selector.querySelector<HTMLElement>('[data-month-chips]');
         const add = selector.querySelector<HTMLButtonElement>('[data-month-add]');
-        if (!form || !scope || !picker || !input || !value || !chips || !add) continue;
+        if (!form || !scope || !picker || !year || !month || !value || !chips || !add) continue;
         const months = new Set(value.value.split(',').filter((month) => /^\d{4}-(0[1-9]|1[0-2])$/.test(month)));
         const render = () => {
-          picker.hidden = scope.value !== 'months';
+          const scoped = scope.value === 'months';
+          picker.hidden = !scoped;
+          year.disabled = !scoped;
+          month.disabled = !scoped;
           value.value = [...months].sort().join(',');
           chips.replaceChildren();
           for (const month of [...months].sort()) {
@@ -832,24 +849,35 @@ const syncTime = (value: unknown) => value
           }
         };
         add.addEventListener('click', () => {
-          if (!input.value) {
-            input.setCustomValidity('Válassz hozzáadandó hónapot.');
-            input.reportValidity();
-            input.focus();
+          if (!year.value || !year.checkValidity()) {
+            if (!year.value) year.setCustomValidity('Add meg az évet.');
+            year.reportValidity();
+            year.focus();
             return;
           }
-          months.add(input.value);
-          input.value = '';
-          input.setCustomValidity('');
+          if (!month.value) {
+            month.setCustomValidity('Válassz hozzáadandó hónapot.');
+            month.reportValidity();
+            month.focus();
+            return;
+          }
+          months.add(`${year.value}-${month.value}`);
+          month.value = '';
+          month.setCustomValidity('');
           render();
         });
-        input.addEventListener('input', () => input.setCustomValidity(''));
-        scope.addEventListener('change', render);
+        year.addEventListener('input', () => year.setCustomValidity(''));
+        month.addEventListener('change', () => month.setCustomValidity(''));
+        scope.addEventListener('change', () => {
+          year.setCustomValidity('');
+          month.setCustomValidity('');
+          render();
+        });
         form.addEventListener('submit', (event) => {
           if (scope.value === 'months' && months.size === 0) {
             event.preventDefault();
-            input.setCustomValidity('Válassz legalább egy hónapot.');
-            input.reportValidity();
+            month.setCustomValidity('Válassz legalább egy hónapot.');
+            month.reportValidity();
           }
         });
         render();
@@ -1027,7 +1055,7 @@ const syncTime = (value: unknown) => value
   .rule-month-selector { display: grid; gap: 0.65rem; }
   .rule-month-selector label { display: block; color: var(--pine-dark); font-size: 0.67rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
   .rule-month-selector input, .rule-month-selector select { display: block; width: 100%; min-height: 2.75rem; margin-top: 0.35rem; padding: 0.55rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: #fff; color: var(--ink); font: inherit; }
-  .rule-month-picker { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0.55rem; }
+  .rule-month-picker { display: grid; grid-template-columns: minmax(6rem, 0.5fr) minmax(0, 1fr) auto; align-items: end; gap: 0.55rem; }
   .rule-month-picker[hidden] { display: none; }
   .rule-month-picker .btn { min-height: 2.75rem; }
   .rule-month-chips { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.4rem; }
@@ -1083,3 +1111,4 @@ const syncTime = (value: unknown) => value
     .month-hint { font-size: 0.7rem; }
   }
 </style>
+
