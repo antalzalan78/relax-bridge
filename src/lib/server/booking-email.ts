@@ -7,6 +7,7 @@ import {
 } from '../booking/email-templates';
 import { ensureBookingEmailDeliverySchema } from './booking-email-schema';
 import { getDatabase } from './db';
+import { studioAddress } from '../../data/site';
 
 type DeliveryKind = 'customer_confirmation' | 'owner_notification' | 'customer_cancellation';
 
@@ -30,7 +31,7 @@ function emailConfiguration() {
     apiKey,
     ownerEmail,
     from,
-    studioAddress: process.env.BOOKING_STUDIO_ADDRESS?.trim() || 'Relax Bridge studio, Tilburg',
+    studioAddress,
     timeZone: process.env.BOOKING_TIME_ZONE?.trim() || 'Europe/Amsterdam',
     whatsappUrl: 'https://wa.me/31653964923',
   };
