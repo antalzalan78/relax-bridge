@@ -7,8 +7,7 @@ import type { Service } from './services';
  * A regi oldalon egy ures `WebSite` sema volt — abbol a Google semmit nem tud
  * kezdeni. Ez viszont az, amibol a helyi talalat es a Terkep-megjelenes lesz.
  *
- * A cim es a nyitvatartas csak akkor kerul bele, ha a site.ts-ben ki van
- * toltve — hianyos adatot rosszabb kiadni, mint semmit.
+ * A nyilvános stúdiócím a site.ts közös adatforrásából kerül a sémába.
  */
 export function localBusinessSchema(locale: Locale, description: string) {
   const schema: Record<string, unknown> = {
@@ -31,22 +30,13 @@ export function localBusinessSchema(locale: Locale, description: string) {
 
   if (site.email) schema.email = site.email;
 
-  if (site.address) {
-    schema.address = {
-      '@type': 'PostalAddress',
-      streetAddress: site.address.street,
-      postalCode: site.address.postalCode,
-      addressLocality: site.address.city,
-      addressCountry: 'NL',
-    };
-  } else {
-    // Cim nelkul legalabb a varost jelezzuk.
-    schema.address = {
-      '@type': 'PostalAddress',
-      addressLocality: site.city,
-      addressCountry: 'NL',
-    };
-  }
+  schema.address = {
+    '@type': 'PostalAddress',
+    streetAddress: site.address.street,
+    postalCode: site.address.postalCode,
+    addressLocality: site.address.city,
+    addressCountry: 'NL',
+  };
 
   if (site.openingHours.length) {
     schema.openingHours = site.openingHours;
