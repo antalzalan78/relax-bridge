@@ -1,5 +1,5 @@
 ---
-import { bookingPath, massageCreatorPath, studioVisitBookingPath, type Locale } from '../data/site';
+import { bookingPath, massageCreatorPath, studioAddress, studioVisitBookingPath, type Locale } from '../data/site';
 import { t } from '../i18n';
 import { studioBookingText } from '../i18n/studio-booking';
 import { getServices } from '../lib/services';
@@ -46,6 +46,7 @@ const creatorHref = massageCreatorPath(locale);
       </div>
       <div class="studio-location-note">
         <strong>{d.options.studio.location.title}</strong>
+        <span>{studioAddress}</span>
         <span>{d.options.studio.location.body}</span>
       </div>
     </div>
