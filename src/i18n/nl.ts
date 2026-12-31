@@ -1,3 +1,5 @@
+import { studioAddress } from '../data/site';
+
 export default {
   htmlLang: 'nl-NL',
 
@@ -94,8 +96,8 @@ export default {
       title: 'Je bent welkom in mijn studio.',
       body: 'Mijn studio aan huis is een rustige plek in Tilburg waar je niets hoeft te doen.',
       location: {
-        title: 'Locatie van de studio: Tilburg – Reeshof',
-        body: 'Het exacte adres ontvang je nadat je boeking is bevestigd.',
+        title: 'Studioadres',
+        body: 'Parkeren kan op straat.',
       },
       subtitle:
         'Een rustige plek in Tilburg-Reeshof, voor jouw moment van ontspanning.',
@@ -139,7 +141,7 @@ export default {
       },
       {
         title: 'De studio bereiken en parkeren',
-        body: 'De studio ligt in Tilburg–Reeshof. Het exacte adres ontvang je nadat je boeking is bevestigd, zodat je je route kunt plannen. Parkeren kan op straat.',
+        body: `Je vindt de studio op ${studioAddress}. Parkeren kan op straat.`,
       },
       {
         title: 'Prijzen en betaling',
@@ -175,8 +177,8 @@ export default {
     googleReview: 'Google-beoordeling',
     googleReviewCta: 'Schrijf een Google-beoordeling',
     email: 'E-mail',
-    area: 'Werkgebied',
-    areaBody: 'Studio in Tilburg-Reeshof.',
+    area: 'Studioadres',
+    areaBody: studioAddress,
     follow: 'Volg me',
     playlists: 'Mijn playlists',
   },
