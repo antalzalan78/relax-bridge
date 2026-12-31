@@ -1,3 +1,5 @@
+import { studioAddress } from '../data/site';
+
 export default {
   htmlLang: 'hu-HU',
 
@@ -94,8 +96,8 @@ export default {
       title: 'Szívesen látlak a stúdiómban.',
       body: 'Az otthonomban kialakított stúdió egy csendes hely Tilburgban, ahol semmit nem kell csinálnod.',
       location: {
-        title: 'Stúdió helyszíne: Tilburg – Reeshof',
-        body: 'A pontos címet a visszaigazolt foglalás után kapod meg.',
+        title: 'A stúdió címe',
+        body: 'Utcai parkolás lehetséges.',
       },
       subtitle:
         'Nyugodt hely Tilburg-Reeshofban, ahol igazán magadra figyelhetsz.',
@@ -139,7 +141,7 @@ export default {
       },
       {
         title: 'A stúdió megközelítése és parkolás',
-        body: 'A stúdió Tilburg–Reeshofban található. A pontos címet a visszaigazolt foglalás után küldöm el, így megtervezheted az útvonalat. Utcai parkolás lehetséges.',
+        body: `A stúdió címe: ${studioAddress}. Utcai parkolás lehetséges.`,
       },
       {
         title: 'Árak és fizetés',
@@ -175,8 +177,8 @@ export default {
     googleReview: 'Google-értékelés',
     googleReviewCta: 'Google-értékelés írása',
     email: 'E-mail',
-    area: 'Ellátott terület',
-    areaBody: 'Stúdió Tilburg-Reeshofban.',
+    area: 'A stúdió címe',
+    areaBody: studioAddress,
     follow: 'Kövess',
     playlists: 'A playlistjeim',
   },
