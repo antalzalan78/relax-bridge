@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { studioAddress } from '../../src/data/site.ts';
 import {
   buildCustomerBookingEmail,
   buildCustomerCancellationEmail,
@@ -37,6 +38,15 @@ test('builds a localized customer confirmation with escaped HTML', () => {
   assert.match(message.text, /RB-20260811-ABC123/);
   assert.match(message.html, /Anna &amp; Co/);
   assert.doesNotMatch(message.html, /Anna & Co/);
+});
+
+test('shows the public studio address in booking and cancellation emails', () => {
+  for (const locale of ['nl', 'en', 'hu'] as const) {
+    const details = { ...booking, locale };
+    const liveContext = { ...context, studioAddress };
+    assert.match(buildCustomerBookingEmail(details, liveContext).text, /Kruiningenstraat 85, 5045 PT Tilburg/);
+    assert.match(buildCustomerCancellationEmail(details, liveContext).text, /Kruiningenstraat 85, 5045 PT Tilburg/);
+  }
 });
 
 test('includes the home address in a Hungarian confirmation', () => {
