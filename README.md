@@ -127,9 +127,11 @@ beállításaiban. Ezután a következő változókat kell megadni a Vercel proj
 RESEND_API_KEY
 BOOKING_EMAIL_FROM="Relax Bridge <info@relaxbridge.nl>"
 BOOKING_OWNER_EMAIL=info@relaxbridge.nl
-BOOKING_STUDIO_ADDRESS="A stúdió teljes címe"
 CRON_SECRET
 ```
+
+A nyilvános stúdiócímet a `src/data/site.ts` tartalmazza; a honlap és a
+foglalási visszaigazolások is ezt az egy adatforrást használják.
 
 Az azonnali küldés mellett egy naponta futó, titkosított Vercel Cron végzi az
 esetlegesen elakadt levelek újrapróbálását. Az adatbázis frissítését a kód
@@ -283,8 +285,8 @@ Minden `main`-re push automatikusan új verziót telepít.
 
 A `src/data/site.ts` fájlban `TODO` jelöléssel:
 
-- **a stúdió pontos címe** és a **nyitvatartás** — ezek nélkül a strukturált
-  adat hiányos, és a Google Cégprofil sem tud rendesen bekötni.
+- **a nyitvatartás** — a stúdió nyilvános címe már szerepel a strukturált
+  adatokban, de a nyitvatartás még nincs központilag megadva.
 
 Ezen felül: **„rólam" rész és vélemények.** Masszázsnál ez dönt a bizalomról, és
 a régi oldalon egyik sem volt. A fotók megvannak hozzá, a szöveg hiányzik.
