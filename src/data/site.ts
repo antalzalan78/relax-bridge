@@ -22,8 +22,7 @@ export const site = {
 
   // --- helyszin ---
   city: 'Tilburg',
-  /** TODO: a studio pontos cime. Kell a LocalBusiness strukturalt adathoz. */
-  address: null as { street: string; postalCode: string; city: string } | null,
+  address: { street: 'Kruiningenstraat 85', postalCode: '5045 PT', city: 'Tilburg' },
   /** Studio location for local search data. */
   areaServed: ['Tilburg'],
 
@@ -45,6 +44,9 @@ export const site = {
       'https://music.youtube.com/playlist?list=PL4HcFjoIe4UJcTqO5hikAMxrE524mIvdh',
   },
 } as const;
+
+/** A nyilvános stúdiócím egységes alakja a honlapon és a visszaigazolásokban. */
+export const studioAddress = `${site.address.street}, ${site.address.postalCode} ${site.address.city}`;
 
 export type Locale = 'nl' | 'en' | 'hu';
 
