@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import portrait from '../assets/profile-forest.jpg';
 import studio from '../assets/studio-table-handoff.webp';
-import { aboutPath, bookingChoicePath, site, type Locale } from '../data/site';
+import { aboutPath, bookingChoicePath, site, studioAddress, type Locale } from '../data/site';
 import { t } from '../i18n';
 import Base from '../layouts/Base.astro';
 import Reviews from './Reviews.astro';
@@ -66,7 +66,7 @@ const philosophy = {
         <span class="eyebrow">{d.options.studio.label}</span>
         <h2>{d.options.studio.title}</h2>
         <p>{d.options.studio.body}</p>
-        <p class="about-page__location"><strong>{d.options.studio.location.title}</strong><br />{d.options.studio.location.body}</p>
+        <p class="about-page__location"><strong>{d.options.studio.location.title}</strong><br />{studioAddress}<br />{d.options.studio.location.body}</p>
         <a class="btn btn--primary" href={bookingChoicePath(locale)}>{d.hero.primaryCta}<span aria-hidden="true">&rarr;</span></a>
       </div>
     </div>

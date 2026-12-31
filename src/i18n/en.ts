@@ -1,3 +1,5 @@
+import { studioAddress } from '../data/site';
+
 export default {
   htmlLang: 'en',
 
@@ -94,8 +96,8 @@ export default {
       title: 'You are welcome in my studio.',
       body: 'My home studio is a quiet place in Tilburg where you do not have to do anything.',
       location: {
-        title: 'Studio location: Tilburg – Reeshof',
-        body: 'You will receive the exact address after your booking is confirmed.',
+        title: 'Studio address',
+        body: 'Street parking is available.',
       },
       subtitle:
         'A peaceful place in Tilburg-Reeshof, made for your moment of relaxation.',
@@ -139,7 +141,7 @@ export default {
       },
       {
         title: 'Getting to the studio and parking',
-        body: 'The studio is in Tilburg–Reeshof. You will receive the exact address after your booking is confirmed so you can plan your route. Parking is available on the street.',
+        body: `The studio is at ${studioAddress}. Street parking is available.`,
       },
       {
         title: 'Prices and payment',
@@ -175,8 +177,8 @@ export default {
     googleReview: 'Google review',
     googleReviewCta: 'Leave a Google review',
     email: 'Email',
-    area: 'Service area',
-    areaBody: 'Studio in Tilburg-Reeshof.',
+    area: 'Studio address',
+    areaBody: studioAddress,
     follow: 'Follow me',
     playlists: 'My playlists',
   },

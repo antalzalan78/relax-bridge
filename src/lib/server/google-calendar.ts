@@ -6,6 +6,7 @@ import {
   randomUUID,
 } from 'node:crypto';
 import { Temporal } from '@js-temporal/polyfill';
+import { studioAddress } from '../../data/site';
 import { getDatabase } from './db';
 import { ensureGoogleCalendarSchema } from './google-calendar-schema';
 import { ensureManualBlocksSchema } from './manual-blocks-schema';
@@ -515,7 +516,9 @@ function bookingEvent(row: any, timeZone: string): GoogleEvent {
     `Telefoon: ${row.customer_phone}`,
     row.notes ? `Notitie: ${row.notes}` : null,
   ].filter(Boolean).join('\n');
-  const location = [row.home_address, row.home_postal_code].filter(Boolean).join(', ');
+  const location = row.service_category === 'home'
+    ? [row.home_address, row.home_postal_code].filter(Boolean).join(', ')
+    : studioAddress;
   return {
     summary: `Relax Bridge · ${row.customer_name} · ${row.service_title}`,
     description,
@@ -541,6 +544,7 @@ function manualBlockEvent(row: any, timeZone: string): GoogleEvent {
       row.buffer_minutes ? `Standard buffer: ${row.buffer_minutes} perc` : 'Standard buffer nélkül',
       row.note ? `Megjegyzés: ${row.note}` : null,
     ].filter(Boolean).join('\n'),
+    location: studioAddress,
     start: { dateTime: start.toISOString(), timeZone },
     end: { dateTime: end.toISOString(), timeZone },
     transparency: 'opaque',

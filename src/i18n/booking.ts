@@ -11,6 +11,7 @@ const booking = {
     title: 'Kies een rustig moment.',
     intro:
       'Nadat je een behandeling hebt gekozen, hoef je alleen nog een passende dag en tijd te vinden.',
+    studioAddressLabel: 'Studioadres',
     steps: ['Behandeling', 'Tijdstip', 'Gegevens'],
     service: 'Behandeling',
     chooseService: 'Kies een behandeling',
@@ -82,6 +83,7 @@ const booking = {
     title: 'Choose a quiet moment.',
     intro:
       'Once you have chosen a treatment, all that remains is to find a day and time that suits you.',
+    studioAddressLabel: 'Studio address',
     steps: ['Treatment', 'Time', 'Details'],
     service: 'Treatment',
     chooseService: 'Choose a treatment',
@@ -153,6 +155,7 @@ const booking = {
     title: 'Válassz egy nyugodt időpontot.',
     intro:
       'A választott kezelés után már csak a megfelelő napot és időpontot kell megtalálnod.',
+    studioAddressLabel: 'A stúdió címe',
     steps: ['Kezelés', 'Időpont', 'Adatok'],
     service: 'Kezelés',
     chooseService: 'Válassz kezelést',
